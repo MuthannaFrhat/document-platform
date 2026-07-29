@@ -1,21 +1,13 @@
-from pydantic import BaseModel,Field
-from typing import Literal
 from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel
 
 
 class JobCreate(BaseModel):
-    filename: str = Field(min_length=1)
-    operation: str = Field(min_length=1)
-
-class JobResponse(BaseModel):
-    id: str
     filename: str
     operation: str
-    status: str
-    created_at: datetime  
-    model_config = {
-        "from_attributes": True
-    }
+
 
 class JobUpdate(BaseModel):
     status: Literal[
@@ -23,4 +15,16 @@ class JobUpdate(BaseModel):
         "Processing",
         "Completed",
         "Failed"
-    ]      
+    ]
+
+
+class JobResponse(BaseModel):
+    id: str
+    filename: str
+    operation: str
+    status: str
+    created_at: datetime
+
+    model_config = {
+        "from_attributes": True
+    }

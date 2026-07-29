@@ -1,10 +1,18 @@
-from fastapi import FastAPI,HTTPException, Query
+from fastapi import FastAPI,HTTPException, Query,File, UploadFile
 from typing import Literal
 from app.schemas import JobCreate,JobResponse, JobUpdate
 from app.database import engine, SessionLocal
 from uuid import uuid4
 from app import models
+import shutil
+from pathlib import Path
 
+UPLOAD_DIRECTORY = Path("uploads")
+
+UPLOAD_DIRECTORY.mkdir(
+    parents=True,
+    exist_ok=True
+)
 
 models.Base.metadata.create_all(bind=engine)
 app = FastAPI()
@@ -128,3 +136,51 @@ def update_job(job_id: str, update: JobUpdate):
         return job
     finally:
         db.close()        
+
+
+@app.post(
+    "/upload",
+    response_model=JobResponse,
+    status_code=201
+)
+def upload_file(file: UploadFile = File(...)):
+    db = SessionLocal()
+
+    try:
+        if file.filename is None:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded file has no filename"
+            )
+
+        file_extension = Path(file.filename).suffix.lower()
+
+        if file_extension not in [".pdf", ".pptx"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Only PDF and PPTX files are allowed"
+            )
+
+        job_id = str(uuid4())
+
+        saved_filename = f"{job_id}{file_extension}"
+        file_path = UPLOAD_DIRECTORY / saved_filename
+
+        with file_path.open("wb") as destination:
+            shutil.copyfileobj(file.file, destination)
+
+        created_job = models.Job(
+            id=job_id,
+            filename=file.filename,
+            operation="explain",
+            status="Pending"
+        )
+
+        db.add(created_job)
+        db.commit()
+
+        return created_job
+
+    finally:
+        file.file.close()
+        db.close()
