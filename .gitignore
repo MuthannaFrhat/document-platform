@@ -222,3 +222,4 @@ __pycache__/
 *.pyc
 .env
 .vscode/
+jobs.db
