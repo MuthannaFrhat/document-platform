@@ -24,6 +24,7 @@ class JobResponse(BaseModel):
     operation: str
     status: str
     created_at: datetime
+    summary: str | None = None
 
     model_config = {
         "from_attributes": True
