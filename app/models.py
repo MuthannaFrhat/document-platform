@@ -17,3 +17,4 @@ class Job(Base):
         default=datetime.utcnow,
         nullable=False
     )
+    summary = Column(String, nullable=True)
