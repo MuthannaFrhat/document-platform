@@ -1,5 +1,6 @@
 from fastapi import BackgroundTasks, FastAPI,HTTPException, Query,File, UploadFile
 from typing import Literal
+from app.kafka_producer import publish_job
 from app.schemas import JobCreate,JobResponse, JobUpdate
 from app.database import engine, SessionLocal
 from uuid import uuid4
@@ -145,7 +146,7 @@ def update_job(job_id: str, update: JobUpdate):
     response_model=JobResponse,
     status_code=201
 )
-def upload_file(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
+def upload_file(file: UploadFile = File(...)):
     db = SessionLocal()
 
     try:
@@ -180,7 +181,7 @@ def upload_file(background_tasks: BackgroundTasks, file: UploadFile = File(...))
 
         db.add(created_job)
         db.commit()
-        background_tasks.add_task(run_job, job_id)
+        publish_job(job_id)
         return created_job
 
     finally:
