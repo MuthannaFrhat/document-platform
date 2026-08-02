@@ -1,18 +1,16 @@
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-from pathlib import Path
 
 
 
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-Path("data").mkdir(parents=True, exist_ok=True)
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is not set.")
 
-DATABASE_URL = "sqlite:///./data/jobs.db"
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
+engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(
     autocommit=False,
