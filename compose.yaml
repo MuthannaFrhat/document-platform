@@ -11,11 +11,11 @@ services:
       - .env
 
     volumes:
-      - jobs_data:/app/data
       - uploads_data:/app/uploads
 
     depends_on:
       - kafka
+      - database
 
   worker:
     build: .
@@ -26,11 +26,11 @@ services:
       - .env
 
     volumes:
-      - jobs_data:/app/data
       - uploads_data:/app/uploads
 
     depends_on:
       - kafka
+      - database
 
   kafka:
     image: apache/kafka:4.3.1
@@ -42,20 +42,26 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
 
+  database:
+    image: postgres:17
+    container_name: document-platform-database
+
+    environment:
+      POSTGRES_PASSWORD: document_password
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
 volumes:
-  jobs_data:
   uploads_data:
+  postgres_data:
